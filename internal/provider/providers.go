@@ -11,6 +11,7 @@ import (
 type Providers struct {
 	Google       Google       `group:"Google Provider" namespace:"google" env-namespace:"GOOGLE"`
 	OIDC         OIDC         `group:"OIDC Provider" namespace:"oidc" env-namespace:"OIDC"`
+	AnyOAuth     AnyOAuth     `group:"AnyOAuth Provider" namespace:"anyoauth" env-namespace:"ANYOAUTH"`
 	GenericOAuth GenericOAuth `group:"Generic OAuth2 Provider" namespace:"generic-oauth" env-namespace:"GENERIC_OAUTH"`
 }
 
