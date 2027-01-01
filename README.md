@@ -120,6 +120,16 @@ You must set the `providers.oidc.issuer-url`, `providers.oidc.client-id` and `pr
 
 Please see the [Provider Setup](https://github.com/thomseddon/traefik-forward-auth/wiki/Provider-Setup) wiki page for examples.
 
+##### AnyOAuth
+
+AnyOAuth is an OAuth 2.0 broker for Google, GitHub and passwordless email. Create a project in AnyOAuth, register the callback URL (e.g. `https://app.test.com/_oauth`) and set the `providers.anyoauth.client-id` and `providers.anyoauth.client-secret` config options.
+
+You can also set:
+- `providers.anyoauth.provider` - Optional upstream provider (`google`, `github` or `email`); when omitted, the AnyOAuth project's default provider is used
+- `providers.anyoauth.issuer-url` - Optional issuer URL (default: `https://api.anyoauth.com`)
+
+Then set `default-provider=anyoauth` (or `provider=anyoauth` on a rule). AnyOAuth is discovered via OpenID Connect at `https://api.anyoauth.com/.well-known/openid-configuration`.
+
 ##### Generic OAuth2
 
 For providers that don't support OpenID Connect, we also have the Generic OAuth2 provider where you can statically configure the OAuth2 and "user" endpoints.
@@ -157,7 +167,7 @@ Application Options:
   --cookie-name=                                        Cookie Name (default: _forward_auth) [$COOKIE_NAME]
   --csrf-cookie-name=                                   CSRF Cookie Name (default: _forward_auth_csrf) [$CSRF_COOKIE_NAME]
   --default-action=[auth|allow]                         Default action (default: auth) [$DEFAULT_ACTION]
-  --default-provider=[google|oidc|generic-oauth]        Default provider (default: google) [$DEFAULT_PROVIDER]
+  --default-provider=[google|oidc|anyoauth|generic-oauth] Default provider (default: google) [$DEFAULT_PROVIDER]
   --domain=                                             Only allow given email domains, can be set multiple times [$DOMAIN]
   --lifetime=                                           Lifetime in seconds (default: 43200) [$LIFETIME]
   --logout-redirect=                                    URL to redirect to following logout [$LOGOUT_REDIRECT]
@@ -177,6 +187,13 @@ OIDC Provider:
   --providers.oidc.client-id=                           Client ID [$PROVIDERS_OIDC_CLIENT_ID]
   --providers.oidc.client-secret=                       Client Secret [$PROVIDERS_OIDC_CLIENT_SECRET]
   --providers.oidc.resource=                            Optional resource indicator [$PROVIDERS_OIDC_RESOURCE]
+
+AnyOAuth Provider:
+  --providers.anyoauth.issuer-url=                      AnyOAuth issuer URL (default: https://api.anyoauth.com) [$PROVIDERS_ANYOAUTH_ISSUER_URL]
+  --providers.anyoauth.client-id=                       Client ID [$PROVIDERS_ANYOAUTH_CLIENT_ID]
+  --providers.anyoauth.client-secret=                   Client Secret [$PROVIDERS_ANYOAUTH_CLIENT_SECRET]
+  --providers.anyoauth.provider=                        Upstream AnyOAuth provider (google, github, email); blank uses the project default [$PROVIDERS_ANYOAUTH_PROVIDER]
+  --providers.anyoauth.resource=                        Optional resource indicator [$PROVIDERS_ANYOAUTH_RESOURCE]
 
 Generic OAuth2 Provider:
   --providers.generic-oauth.auth-url=                   Auth/Login URL [$PROVIDERS_GENERIC_OAUTH_AUTH_URL]
@@ -328,6 +345,7 @@ All options can be supplied in any of the following ways, in the following prece
        - `provider` - same usage as [`default-provider`](#default-provider), supported values:
            - `google`
            - `oidc`
+           - `anyoauth`
        - `rule` - a rule to match a request, this uses traefik's v2 rule parser for which you can find the documentation here: https://docs.traefik.io/v2.0/routing/routers/#rule, supported values are summarised here:
            - ``Headers(`key`, `value`)``
            - ``HeadersRegexp(`key`, `regexp`)``
